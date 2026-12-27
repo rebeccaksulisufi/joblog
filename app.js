@@ -134,9 +134,15 @@ function printable(info,jobs,orientation){
   const tr=content.insertRow()
   for(const v of [uk(j.date),dayOf(j.date),j.client,j.place,j.work===null?'':duration(j.work),j.pay?gbp(j.pennies):'',j.notes])tr.insertCell().textContent=v
  }
- const total=document.createElement('h3')
- total.textContent='Total hours: '+$('#hours').textContent+'     ·     Total pay: '+$('#pay').textContent
- section.append(heading,by,table,total)
+ const total=content.insertRow()
+ const label=total.insertCell()
+ label.colSpan=4
+ label.textContent='Total'
+ total.insertCell().textContent=$('#hours').textContent
+ total.insertCell().textContent=$('#pay').textContent
+ total.insertCell()
+ total.style.fontWeight='bold'
+ section.append(heading,by,table)
 }
 $('#download').onclick=async()=>{
  update()

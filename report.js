@@ -102,8 +102,13 @@ async function report(info,rows,orientation='landscape'){
  })
  if(y+34>H-49)newPage()
  rect(32,y,inner,34,light)
- text('Total hours',44,y+10,11,bold);text(duration(rows.reduce((a,r)=>a+(r.work||0),0)),126,y+10,11,bold,blue)
- text('Total pay',W-291,y+10,11,bold);text(gbp(rows.reduce((a,r)=>a+r.pennies,0)),W-217,y+10,11,bold,blue)
+ text('Total',xs[0]+5,y+10,11,bold)
+ const totalHours=duration(rows.reduce((sum,row)=>sum+(row.work||0),0))
+ const totalPay=gbp(rows.reduce((sum,row)=>sum+row.pennies,0))
+ for(const [column,value] of [[4,totalHours],[5,totalPay]]){
+  const size=Math.min(11,11*(widths[column]-10)/measure(value,bold,11))
+  text(value,xs[column]+5,y+10,size,bold,blue)
+ }
  doc.getPages().forEach((p,i)=>{page=p;rect(32,H-38,inner,1,line);text('Page '+(i+1)+' of '+doc.getPageCount(),W-105,H-30,9,reg,muted)})
  for(const {p,src,...position} of pictures)p.drawImage(await doc.embedPng(src),position)
  return doc.save()
