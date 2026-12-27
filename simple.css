@@ -1,0 +1,48 @@
+.exportActions{display:flex;align-items:center;gap:10px}
+.hint{margin:0;padding:0 24px 20px;color:#425675;font-size:14px}
+.scroll table{min-width:0}
+.scroll td label{display:block;font-size:0;font-weight:400}
+.scroll td label input,.scroll td label textarea{margin:0;border:0;border-radius:0;padding:13px 10px;font-size:15px}
+.scroll td label input[type=date]{font-size:14px;padding:10px 6px}
+.remove span{display:none}.remove i{font:22px Arial}
+@media screen and (max-width:960px){
+ main{display:flex;flex-direction:column;padding-bottom:25px;width:min(94%,620px)}
+ .row,.actions{display:contents}
+ h1{font-size:25px;margin:18px 0 14px}
+ .actions .clear{display:flex;position:absolute;right:max(3%,calc(50% - 310px));padding:6px;top:73px;gap:6px;font-size:13px}
+ .bar{height:55px}.clear span{display:inline}
+ .exportActions{order:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+ #orientation,.exportActions .primary{width:100%;min-width:0;height:50px;padding:8px;font-size:15px}
+ .sheet{border:none;box-shadow:none;background:none;overflow:visible}
+ .fields, .scroll tr, footer{background:white;border:1px solid #dce4ee;border-radius:14px;box-shadow:0 2px 6px #14244308}
+ .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+ .fields label:last-child{grid-column:1/-1}
+ .fields input{font-size:16px}
+ .hint{padding:14px 4px;line-height:1.5}
+ .scroll,.scroll table,.scroll tbody{display:block;overflow:visible;width:100%;min-width:0}
+ .scroll thead,.scroll colgroup{display:none}
+ .scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;margin-bottom:14px;align-items:center}
+ .scroll tr td{display:block;border:0;min-width:0}
+ .scroll tr .number{grid-row:1;position:static;background:none;color:#1b49bd;font-size:17px;font-weight:bold;text-align:left}
+ .number:before{content:'Job '}
+ .remove{grid-area:1/2;justify-self:end}
+ .remove button{padding:6px;font-size:13px;color:#87505a}.remove span{display:inline}.remove i{display:none}
+ .scroll .day{grid-area:2/2;align-self:end;padding:14px 0;font-weight:bold}
+ .scroll .date{grid-area:2/1}
+ .scroll .location,.scroll .notes{grid-column:1/-1}
+ .scroll td label{font-size:14px;font-weight:bold}
+ .scroll td label input,.scroll td label input[type=date],.scroll td label textarea{display:block;width:100%;min-width:0;border:1px solid #cbd6e4;border-radius:8px;font-size:16px;margin-top:5px;padding:12px 9px;min-height:47px}
+ .scroll .notes textarea{min-height:68px}
+ footer{padding:12px;gap:12px}
+ footer .add{width:100%;padding:13px;font-size:16px}
+ .totals{width:100%;justify-content:space-around;gap:8px}
+ .totals div{font-size:14px;display:block;min-width:0;overflow-wrap:anywhere}
+ .totals b{display:block;font-size:18px}
+ .tip{order:4;margin:4px 0 20px}
+}
+@media screen and (max-width:380px){
+ .fields{grid-template-columns:minmax(0,1fr)}
+ .scroll .date{grid-column:1/-1}
+ .scroll .day{grid-row:2;align-self:start;justify-self:end;padding:0;pointer-events:none}
+ .exportActions{grid-template-columns:1fr}
+}
