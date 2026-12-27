@@ -76,3 +76,16 @@ body:has(dialog[open]){overflow:hidden}
  #exportPanel #pages{gap:6px;font-size:13px}
 }
 }
+.jobActions{display:flex;align-items:center;justify-content:center;gap:4px;padding:3px}
+.jobActions .duplicate{color:#224eba;background:#edf3ff;font-size:13px;width:auto;padding:9px}
+.jobActions .duplicate:hover{background:#dce8ff}
+.jobActions .duplicate:disabled{opacity:.45;cursor:default}
+.jobActions .deleteJob{width:auto;min-width:32px}
+.scroll tr:focus{outline:2px solid #3568ef;outline-offset:-2px;background:#f3f7ff}
+@media screen and (max-width:960px){
+ .scroll .number{grid-column:1/-1}
+ .scroll .remove{grid-area:auto / 1 / auto / -1;justify-self:stretch}
+ .jobActions{padding:0;gap:10px}
+ .jobActions button{min-height:43px;flex:1}
+ .jobActions .duplicate,.jobActions .deleteJob{font-size:15px}
+}

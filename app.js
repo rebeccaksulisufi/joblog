@@ -12,9 +12,17 @@ function add(values=blank()){
  <td><label>Hours worked<input inputmode=decimal placeholder="e.g. 7.5"></label></td>
  <td><label>Pay (£)<input inputmode=decimal placeholder="e.g. 150"></label></td>
  <td class="notes"><label>Job notes<textarea rows=1 placeholder="What did you do?"></textarea></label></td>
- <td class="remove"><button title="Remove job"><span>Remove</span><i>×</i></button></td>`
+ <td class="remove"><div class="jobActions"><button class="duplicate">Duplicate</button><button class="deleteJob" title="Remove job"><span>Remove</span><i>×</i></button></div></td>`
  cells(tr).forEach((c,i)=>{c.value=values[i]||''})
- tr.querySelector('button').onclick=()=>{if(cells(tr).some(c=>c.value)&&!confirm('Remove this job?'))return;tr.remove();if(!body.rows.length)add();update()}
+ tr.querySelector('.deleteJob').onclick=()=>{if(cells(tr).some(c=>c.value)&&!confirm('Remove this job?'))return;tr.remove();if(!body.rows.length)add();update()}
+ tr.querySelector('.duplicate').onclick=()=>{
+  const copy=add(cells(tr).map(c=>c.value))
+  tr.after(copy)
+  update()
+  copy.tabIndex=-1
+  copy.focus({preventScroll:true})
+  copy.scrollIntoView({block:'center'})
+ }
  return tr
 }
 function update(){
@@ -24,7 +32,10 @@ function update(){
   let cs=cells(tr),v=cs.map(c=>c.value.trim()),r=compute(v)
   all.push(cs.map(c=>c.value))
   tr.cells[0].textContent=i+1;tr.cells[2].textContent=dayOf(r.date)
-  tr.querySelector('button').ariaLabel='Remove row '+(i+1)
+  tr.querySelector('.deleteJob').ariaLabel='Remove row '+(i+1)
+  const duplicate=tr.querySelector('.duplicate')
+  duplicate.ariaLabel='Duplicate job '+(i+1)
+  duplicate.disabled=!v.some(Boolean)
   cs.forEach((c,j)=>{c.ariaLabel=names[j]+' '+(i+1);if(c.tagName==='TEXTAREA'){c.style.height='auto';c.style.height=c.scrollHeight+'px'}})
   cs[2].classList.toggle('bad',Number.isNaN(r.work))
   cs[3].classList.toggle('bad',Number.isNaN(r.pennies))
