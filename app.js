@@ -109,7 +109,7 @@ function printable(info,jobs,orientation){
  section.replaceChildren()
  $('#paper').textContent='@page {size:A4 '+orientation+';margin:12mm}'
  const heading=document.createElement('h1');heading.textContent='Timesheet'
- const by=document.createElement('p');by.textContent=[info[0],info[1],info[2]||period(jobs)].filter(Boolean).join(' · ')
+ const by=document.createElement('p');by.textContent=[info[0],info[2]||period(jobs)].filter(Boolean).join(' · ')
  const table=document.createElement('table')
  table.createTHead().insertRow().innerHTML='<th>Date</th><th>Day</th><th>Location</th><th>Hours</th><th>Pay</th><th>Job / notes</th>'
  const content=table.createTBody()

@@ -65,13 +65,13 @@ async function report(info,rows,orientation='landscape'){
  function newPage(){
   page=doc.addPage([W,H])
   rect(32,27,5,24,blue);text('Timesheet',46,25,22,bold)
-  text('JobLog',W-87,30,14,bold,blue)
+
   y=68
   let h=0
-  ;[info[0]||'—',info[1]||'—',info[2]||period(rows)||'—'].forEach((v,i)=>{
-   let x=32+inner/3*i
-   text(['NAME','COMPANY / CLIENT','PERIOD'][i],x,y,8,bold,muted)
-   let lines=wrap(v,inner/3-10,bold,11)
+  ;[info[0]||'—',info[2]||period(rows)||'—'].forEach((v,i)=>{
+   let x=32+inner/2*i
+   text(['NAME','PERIOD'][i],x,y,8,bold,muted)
+   let lines=wrap(v,inner/2-10,bold,11)
    lines.forEach((s,j)=>text(s,x,y+13+13*j,11,bold))
    h=Math.max(h,lines.length)
   })
@@ -104,7 +104,7 @@ async function report(info,rows,orientation='landscape'){
  rect(32,y,inner,34,light)
  text('Total hours',44,y+10,11,bold);text(duration(rows.reduce((a,r)=>a+(r.work||0),0)),126,y+10,11,bold,blue)
  text('Total pay',W-291,y+10,11,bold);text(gbp(rows.reduce((a,r)=>a+r.pennies,0)),W-217,y+10,11,bold,blue)
- doc.getPages().forEach((p,i)=>{page=p;rect(32,H-38,inner,1,line);text('JobLog   /   Timesheet',32,H-30,9,reg,muted);text('Page '+(i+1)+' of '+doc.getPageCount(),W-105,H-30,9,reg,muted)})
+ doc.getPages().forEach((p,i)=>{page=p;rect(32,H-38,inner,1,line);text('Page '+(i+1)+' of '+doc.getPageCount(),W-105,H-30,9,reg,muted)})
  for(const {p,src,...position} of pictures)p.drawImage(await doc.embedPng(src),position)
  return doc.save()
 }
