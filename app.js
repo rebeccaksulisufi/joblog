@@ -93,6 +93,7 @@ body.addEventListener('paste',e=>{
 const panel=$('#exportPanel'),getFile=$('#getFile'),viewFile=$('#viewFile'),shareFile=$('#shareFile'),notice=$('#notice')
 let file,url
 function release(){
+ clearPreview()
  if(url)URL.revokeObjectURL(url)
  url=file=null
  getFile.removeAttribute('href');viewFile.removeAttribute('href')
@@ -130,13 +131,13 @@ $('#download').onclick=async()=>{
  const info=fields.map(c=>c.value.trim()),orientation=$('#orientation').value
  const jobs=rows.length?rows:Array.from(body.rows,()=>compute(blank()))
  const filename='Timesheet-'+orientation+'-'+(jobs[0].date||new Date().toISOString().slice(0,10))+'.pdf'
- release();button.disabled=true
+ release();button.disabled=true;$('#format').disabled=true
  $('#fileTitle').textContent='Preparing PDF…'
- $('#fileName').textContent=filename
+ $('#format').value=orientation
  notice.textContent=''
  shareFile.hidden=getFile.hidden=viewFile.hidden=true
  printable(info,jobs,orientation)
- panel.showModal()
+ if(!panel.open)panel.showModal()
  try{
   if(!window.PDFLib&&document.readyState!=='complete')await new Promise(resolve=>{window.addEventListener('load',resolve,{once:true});setTimeout(resolve,5000)})
   const bytes=await report(info,jobs,orientation)
@@ -144,14 +145,69 @@ $('#download').onclick=async()=>{
   const blob=new Blob([bytes],{type:'application/pdf'})
   url=URL.createObjectURL(blob)
   getFile.href=viewFile.href=url;getFile.download=filename
+  await previewPDF(bytes)
+  if(!panel.open)return
   getFile.hidden=viewFile.hidden=false
-  $('#fileTitle').textContent='Your PDF is ready'
+  $('#fileTitle').textContent='PDF preview'
   if(typeof File==='function'&&navigator.share&&navigator.canShare){
    try{file=new File([blob],filename,{type:blob.type});shareFile.hidden=!navigator.canShare({files:[file]})}catch{}
   }
-  notice.textContent=shareFile.hidden?'If the download doesn’t start, open the PDF or use Print to save a copy.':'On iPhone, tap Share PDF and choose Save to Files.'
+  if(!documentPDF)notice.textContent='Tap Open PDF to preview this file in your browser.'
  }catch(e){
   $('#fileTitle').textContent='Save using Print'
   notice.textContent='This browser couldn’t create a download. Choose Print, then save the print preview as a PDF.'
- }finally{button.disabled=false}
+ }finally{button.disabled=false;$("#format").disabled=false}
 }
+let documentPDF=null,currentPage=1,zoom=1,renderID=0,loadingTask
+const stage=$('#preview'),count=$('#pageCount')
+function clearPreview(){
+ renderID++
+ if(loadingTask)loadingTask.destroy().catch(()=>{})
+ documentPDF=loadingTask=null
+ currentPage=zoom=1
+ stage.replaceChildren()
+ stage.hidden=$('#pages').hidden=$('.zoom').hidden=true
+}
+async function paint(){
+ if(!documentPDF)return
+ const id=++renderID,number=currentPage,doc=documentPDF
+ count.textContent='Page '+number+' of '+doc.numPages
+ $('#prev').disabled=number<=1
+ $('#next').disabled=number>=doc.numPages
+ $('#smaller').disabled=zoom<=1
+ $('#larger').disabled=zoom>=3
+ $('#fit').textContent=zoom===1?'Fit':'Reset'
+ try{
+  const p=await doc.getPage(number)
+  if(id!==renderID)return
+  const ratio=Math.min(2,window.devicePixelRatio||1)
+  const viewport=p.getViewport({scale:Math.min(3.2,Math.max(1.6,ratio*zoom))})
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height)
+  canvas.setAttribute('aria-label','PDF page '+number)
+  canvas.style.width=(zoom*100)+'%'
+  await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise
+  if(id!==renderID)return
+  stage.replaceChildren(canvas);stage.scrollTop=stage.scrollLeft=0
+ }catch(e){if(id===renderID){clearPreview();notice.textContent='Tap Open PDF to preview this file.'}}
+}
+async function previewPDF(bytes){
+ try{
+  const lib=await import('./viewer.js')
+  if(!panel.open)return
+  lib.GlobalWorkerOptions.workerSrc=new URL('viewer-worker.js',document.baseURI).href
+  loadingTask=lib.getDocument({data:bytes.slice(),useSystemFonts:true,isEvalSupported:false})
+  documentPDF=await loadingTask.promise
+  if(!panel.open){clearPreview();return}
+  stage.hidden=$('.zoom').hidden=false
+  $('#pages').hidden=documentPDF.numPages===1
+  await paint()
+ }catch(e){clearPreview()}
+}
+$('#prev').onclick=()=>{if(currentPage>1){currentPage--;paint()}}
+$('#next').onclick=()=>{if(currentPage<documentPDF.numPages){currentPage++;paint()}}
+$('#smaller').onclick=()=>{zoom=Math.max(1,zoom-.5);paint()}
+$('#larger').onclick=()=>{zoom=Math.min(3,zoom+.5);paint()}
+$('#fit').onclick=()=>{zoom=1;paint()}
+$('#format').onchange=e=>{$('#orientation').value=e.target.value;$('#download').click()}
+$('#back').onclick=()=>panel.close()
