@@ -1,13 +1,14 @@
 const $=s=>document.querySelector(s),body=$('tbody'),fields=[...document.querySelectorAll('.fields input')],key='joblog-v1'
 let rows=[],stored
 try{stored=JSON.parse(localStorage.getItem(key))}catch{}
-const names=['Date','Location','Hours worked','Pay','Job notes']
+const names=['Date','Client','Location','Hours worked','Pay','Job notes']
 const blank=()=>names.map(()=>'')
 const cells=tr=>[...tr.querySelectorAll('input,textarea')]
 function add(values=blank()){
  const tr=body.insertRow()
  tr.innerHTML=`<td class="number"></td>
  <td class="date"><label>Date<input type=date></label></td><td class=day></td>
+ <td class="location"><label>Client<textarea rows=1 placeholder="Client name"></textarea></label></td>
  <td class="location"><label>Location<textarea rows=1 placeholder="Where did you work?"></textarea></label></td>
  <td><label>Hours worked<input inputmode=decimal placeholder="e.g. 7.5"></label></td>
  <td><label>Pay (£)<input inputmode=decimal placeholder="e.g. 150"></label></td>
@@ -37,15 +38,15 @@ function update(){
   duplicate.ariaLabel='Duplicate job '+(i+1)
   duplicate.disabled=!v.some(Boolean)
   cs.forEach((c,j)=>{c.ariaLabel=names[j]+' '+(i+1);if(c.tagName==='TEXTAREA'){c.style.height='auto';c.style.height=c.scrollHeight+'px'}})
-  cs[2].classList.toggle('bad',Number.isNaN(r.work))
-  cs[3].classList.toggle('bad',Number.isNaN(r.pennies))
+  cs[3].classList.toggle('bad',Number.isNaN(r.work))
+  cs[4].classList.toggle('bad',Number.isNaN(r.pennies))
   time+=r.work||0
   cash+=r.pennies||0
   if(v.some(Boolean))rows.push(r)
  })
  $('#hours').textContent=duration(time);$('#pay').textContent=gbp(cash)
  fields[2].placeholder=period(rows)||'From job dates'
- try{localStorage.setItem(key,JSON.stringify({version:2,orientation:$('#orientation').value,info:fields.map(c=>c.value),all}));$('#state').textContent='✓ Saved on this device'}catch{$('#state').textContent='Unable to save on device'}
+ try{localStorage.setItem(key,JSON.stringify({version:3,orientation:$('#orientation').value,info:fields.map(c=>c.value),all}));$('#state').textContent='✓ Saved on this device'}catch{$('#state').textContent='Unable to save on device'}
 }
 function migrate(v){
  if(v.length!==7)return v
@@ -60,8 +61,12 @@ function setup(s){
  $('#orientation').value=s?.orientation||'landscape'
  fields.forEach((c,i)=>c.value=s?.info[i]||'')
  body.replaceChildren()
- const jobs=(s?.all||[]).map(migrate)
- if(s?.version!==2)while(jobs.length&&!jobs.at(-1).some(Boolean))jobs.pop()
+ const jobs=(s?.all||[]).map(row=>{
+  const v=migrate(row)
+  if(v.length===5)v.splice(1,0,v.some(Boolean)?s?.info?.[1]||'':'')
+  return v
+ })
+ if(s?.version!==3)while(jobs.length&&!jobs.at(-1).some(Boolean))jobs.pop()
  while(jobs.length<(matchMedia('(max-width: 960px)').matches?1:6))jobs.push(blank())
  for(const job of jobs)add(job)
  update()
@@ -74,9 +79,9 @@ $('#clear').onclick=()=>{if(confirm('Clear the entire timesheet, including the s
 body.onkeydown=e=>{
  const c=e.target,tr=c.closest('tr'),col=cells(tr).indexOf(c)
  if(col<0||e.shiftKey)return
- if(e.key==='Enter'||(e.key==='Tab'&&col===4)){
+ if(e.key==='Enter'||(e.key==='Tab'&&col===5)){
   e.preventDefault()
-  if(e.key==='Enter'&&col<4)cells(tr)[col+1].focus()
+  if(e.key==='Enter'&&col<5)cells(tr)[col+1].focus()
   else{let next=tr.nextElementSibling||add();update();cells(next)[0].focus()}
  }
 }
@@ -88,8 +93,9 @@ body.addEventListener('paste',e=>{
  if(start<0)return
  for(let [i,l] of jobs.entries()){
   let parts=l.split('\t')
-  if(start===0&&parts.length===6)parts.splice(1,1)
-  if(parts.length+start>5)return alert('Paste Date, Location, Hours, Pay and Notes. The day is calculated automatically.')
+  if(start===0&&parts.length===7)parts.splice(1,1)
+  if(start===0&&parts.length===5)parts.splice(1,0,'')
+  if(parts.length+start>6)return alert('Paste Date, Client, Location, Hours, Pay and Notes. The day is calculated automatically.')
   for(let [j,v] of parts.entries()){
    let k=start+j;v=v.trim()
    if(k===0&&v)v=v.replace(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/,(_,d,m,y)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'))
@@ -122,11 +128,11 @@ function printable(info,jobs,orientation){
  const heading=document.createElement('h1');heading.textContent='Timesheet'
  const by=document.createElement('p');by.textContent=[info[0],info[2]||period(jobs)].filter(Boolean).join(' · ')
  const table=document.createElement('table')
- table.createTHead().insertRow().innerHTML='<th>Date</th><th>Day</th><th>Location</th><th>Hours</th><th>Pay</th><th>Job / notes</th>'
+ table.createTHead().insertRow().innerHTML='<th>Date</th><th>Day</th><th>Client</th><th>Location</th><th>Hours</th><th>Pay</th><th>Job / notes</th>'
  const content=table.createTBody()
  for(const j of jobs){
   const tr=content.insertRow()
-  for(const v of [uk(j.date),dayOf(j.date),j.place,j.work===null?'':duration(j.work),j.pay?gbp(j.pennies):'',j.notes])tr.insertCell().textContent=v
+  for(const v of [uk(j.date),dayOf(j.date),j.client,j.place,j.work===null?'':duration(j.work),j.pay?gbp(j.pennies):'',j.notes])tr.insertCell().textContent=v
  }
  const total=document.createElement('h3')
  total.textContent='Total hours: '+$('#hours').textContent+'     ·     Total pay: '+$('#pay').textContent
@@ -137,7 +143,7 @@ $('#download').onclick=async()=>{
  const button=$('#download'),error=$('#error')
  for(let [i,tr] of [...body.rows].entries()){
   let cs=cells(tr),bad=tr.querySelector('.bad,:invalid')
-  if(bad){bad.focus();error.textContent='Job '+(i+1)+': '+(bad===cs[2]?'Enter hours like 7.5 for 7 hours 30 minutes.':bad===cs[3]?'Enter pay like 85.50.':'Check the job date.');error.scrollIntoView({block:'center'});return}
+  if(bad){bad.focus();error.textContent='Job '+(i+1)+': '+(bad===cs[3]?'Enter hours like 7.5 for 7 hours 30 minutes.':bad===cs[4]?'Enter pay like 85.50.':'Check the job date.');error.scrollIntoView({block:'center'});return}
  }
  const info=fields.map(c=>c.value.trim()),orientation=$('#orientation').value
  const jobs=rows.length?rows:Array.from(body.rows,()=>compute(blank()))

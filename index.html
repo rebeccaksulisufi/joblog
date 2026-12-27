@@ -7,12 +7,12 @@ footer{padding:18px 22px;gap:15px;flex-wrap:wrap}.add{color:#2657d2;border:1px s
 #orientation{font:inherit;font-size:14px;background:white;border:1px solid #d5dcea;color:#203553;padding:12px 10px;border-radius:9px;cursor:pointer}
 @media(max-width:560px){.row{display:grid;grid-template-columns:1fr auto;gap:10px}.actions{display:contents}.actions .clear{grid-column:2;grid-row:1;justify-self:end;padding:6px}.clear span{display:inline}#orientation{min-width:0;width:100%;padding:10px 6px}.row .primary{min-height:43px;padding-inline:16px}}
 </style>
-<link rel="stylesheet" href="simple.css?v=7"><header><div class=bar><div class=brand><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#285ae1"/><path d="M9 10h18M9 17h10M9 24h6M20 24l3 3 6-8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>JobLog</div><small id=state></small></div></header>
+<link rel="stylesheet" href="simple.css?v=8"><header><div class=bar><div class=brand><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#285ae1"/><path d="M9 10h18M9 17h10M9 24h6M20 24l3 3 6-8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>JobLog</div><small id=state></small></div></header>
 <main><div class=row><h1>Timesheet</h1><div class=actions><button class=clear id=clear aria-label="Clear sheet" title="Clear sheet"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linejoin=round><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><span>Clear sheet</span></button><div class="exportActions"><select id=orientation aria-label="PDF orientation"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button class=primary id=download><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Preview PDF</button></div></div></div>
 <p id=error role=alert></p>
 <section class=sheet><div class=fields><label>Your name<input placeholder="Full name" maxlength=72></label><input type=hidden aria-hidden=true><label>Timesheet period<input placeholder="From job dates" maxlength=72></label></div>
-<p class="hint">Enter hours and total pay for each job. For 7 hours and 30 minutes, type <b>7.5</b>.</p><div class=scroll><table aria-label="Timesheet entries"><colgroup><col style="width:42px"><col style="width:157px"><col style="width:62px"><col style="width:22%"><col style="width:115px"><col style="width:110px"><col><col style="width:133px"></colgroup>
-<thead><tr><th>#</th><th>Date</th><th>Day</th><th>Location</th><th>Hours worked</th><th>Pay (£)</th><th>Job notes</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="hint">Enter hours and total pay for each job. For 7 hours and 30 minutes, type <b>7.5</b>.</p><div class=scroll><table aria-label="Timesheet entries"><colgroup><col style="width:42px"><col style="width:157px"><col style="width:62px"><col style="width:13%"><col style="width:14%"><col style="width:115px"><col style="width:110px"><col><col style="width:133px"></colgroup>
+<thead><tr><th>#</th><th>Date</th><th>Day</th><th>Client</th><th>Location</th><th>Hours worked</th><th>Pay (£)</th><th>Job notes</th><th></th></tr></thead><tbody></tbody></table></div>
 <footer><button class=add id=add>＋ Add job</button><div class=totals><div>Total hours <b id=hours>0h 00m</b></div><div>Total pay <b id=pay>£0.00</b></div></div></footer></section>
 <p class=tip>Your total pay is the sum of the amounts you enter for each job.</p></main>
 <style>@media screen and (max-width:960px){.fields label{grid-column:1/-1}}</style><style id=paper></style>
@@ -35,4 +35,4 @@ footer{padding:18px 22px;gap:15px;flex-wrap:wrap}.add{color:#2657d2;border:1px s
 <p id=notice role=status></p>
 <div class=previewActions><a id=getFile class=primary hidden>Download PDF</a><button id=shareFile hidden>Share PDF</button><a id=viewFile target="_blank" rel="noopener" hidden>Open PDF</a><button id=print>Print</button></div>
 </dialog>
-<script src=report.js?v=7></script><script src=app.js?v=7></script><script defer src=pdf.js></script></html>
+<script src=report.js?v=8></script><script src=app.js?v=8></script><script defer src=pdf.js></script></html>

@@ -10,11 +10,11 @@ function readHours(raw){
  if(!/^(?:\d{1,3}(?:\.\d{0,2})?|\.\d{1,2})$/.test(v))return NaN
  return Math.round(Number(v)*60)
 }
-function compute([date,place,hours,pay,notes]){
+function compute([date,client,place,hours,pay,notes]){
  const work=readHours(hours)
  const amount=pay.replace(/^£\s*/,'').replace(/,(?=\d{3}(?:,|\.|$))/g,'').replace(',','.')
  const pennies=!pay?0:/^(?:\d{1,8}(?:\.\d{0,2})?|\.\d{1,2})$/.test(amount)?Math.round(Number(amount)*100):NaN
- return {date,place,hours,pay,notes,work,pennies}
+ return {date,client,place,hours,pay,notes,work,pennies}
 }
 function period(rows){
  const ds=rows.map(r=>r.date).filter(Boolean).sort()
@@ -61,7 +61,7 @@ async function report(info,rows,orientation='landscape'){
   }
   return lines
  }
- const widths=portrait?[83,49,217,79,103]:[79,45,177,74,94,309],xs=widths.map((v,i)=>32+widths.slice(0,i).reduce((a,b)=>a+b,0))
+ const widths=portrait?[73,39,127,126,74,92]:[76,40,120,129,70,91,252],xs=widths.map((v,i)=>32+widths.slice(0,i).reduce((a,b)=>a+b,0))
  function newPage(){
   page=doc.addPage([W,H])
   rect(32,27,5,24,blue);text('Timesheet',46,25,22,bold)
@@ -77,12 +77,12 @@ async function report(info,rows,orientation='landscape'){
   })
   y+=28+h*13
   rect(32,y,inner,26,navy)
-  ;['Date','Day','Location','Hours','Pay','Job / notes'].slice(0,widths.length).forEach((s,i)=>text(s,xs[i]+5,y+8,9,bold,rgb(1,1,1)))
+  ;['Date','Day','Client','Location','Hours','Pay','Job / notes'].slice(0,widths.length).forEach((s,i)=>text(s,xs[i]+5,y+8,9,bold,rgb(1,1,1)))
   y+=26
  }
  newPage()
  rows.forEach((r,k)=>{
-  const cols=[uk(r.date),dayOf(r.date),r.place,r.work===null?'':duration(r.work),r.pay?gbp(r.pennies):'',r.notes].slice(0,widths.length).map((s,i)=>wrap(s,widths[i]-10,reg,9.5))
+  const cols=[uk(r.date),dayOf(r.date),r.client,r.place,r.work===null?'':duration(r.work),r.pay?gbp(r.pennies):'',r.notes].slice(0,widths.length).map((s,i)=>wrap(s,widths[i]-10,reg,9.5))
   const base=Math.max(...cols.map(a=>a.length)),notes=portrait&&r.notes?wrap(r.notes,inner-80,reg,9.5):[]
   let n=base+notes.length,offset=0
   if(y+12+n*13>limit&&n<(portrait?43:27))newPage()
